@@ -2,17 +2,32 @@ import csv
 import sqlite3
 import os
 
-db_path = os.path.join(os.getcwd(), "database.sqlite")
-
-conn = sqlite3.connect(db_path)
+conn = sqlite3.connect("../data/db_volume.sqlite3")
 cur = conn.cursor()
 
-# Чистим таблицы
-cur.execute("DELETE FROM reviews")
-cur.execute("DELETE FROM books")
+# Создаем таблицы
+cur.execute("DROP TABLE IF EXISTS books")
+cur.execute("""
+CREATE TABLE books (
+    id INTEGER PRIMARY KEY,
+    title TEXT,
+    author TEXT
+)
+""")
+cur.execute("DROP TABLE IF EXISTS reviews")
+cur.execute("""
+CREATE TABLE reviews (
+    id INTEGER PRIMARY KEY,
+    book_id INTEGER,
+    rating INTEGER,
+    review_text TEXT,
+    created_at TEXT
+)
+""")
+
 
 # Загружаем books.csv
-with open("data/books.csv", encoding='utf-8') as f:
+with open("books.csv", encoding='utf-8') as f:
     reader = csv.DictReader(f)
     for row in reader:
         cur.execute(
@@ -21,7 +36,7 @@ with open("data/books.csv", encoding='utf-8') as f:
         )
 
 # Загружаем reviews.csv
-with open("data/reviews.csv", encoding='utf-8') as f:
+with open("reviews.csv", encoding='utf-8') as f:
     reader = csv.DictReader(f)
     for row in reader:
         cur.execute(

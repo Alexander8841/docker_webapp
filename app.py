@@ -1,5 +1,4 @@
 import logging
-from logging.handlers import RotatingFileHandler
 from flask import Flask, request, render_template, jsonify
 from sqlalchemy.sql import func
 from models import db, Book, Review
@@ -8,7 +7,7 @@ import os
 app = Flask(__name__)
 
 port = int(os.getenv("APP_PORT", 5000))
-db_path = os.getenv("APP_PORT", "database.sqlite")
+db_path = os.getenv("DATA_PATH")
 
 app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{db_path}"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
@@ -16,19 +15,15 @@ app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 db.init_app(app)
 
 # --- Настройка логирования ---
-# Создаём логгер
 logger = logging.getLogger("books_app")
 logger.setLevel(logging.DEBUG)
 
-# Логи в файл с ротацией: 5 МБ на файл, максимум 5 файлов
-file_handler = RotatingFileHandler("books_app.log", maxBytes=5 * 1024 * 1024, backupCount=5, encoding="utf-8")
-file_handler.setLevel(logging.INFO)
 formatter = logging.Formatter("[%(asctime)s] %(levelname)s in %(module)s: %(message)s")
-file_handler.setFormatter(formatter)
-logger.addHandler(file_handler)
 
-# Логи ошибок Flask в файл
-app.logger.addHandler(file_handler)
+handler = logging.StreamHandler()
+handler.setLevel(logging.INFO)
+handler.setFormatter(formatter)
+app.logger.addHandler(handler)
 
 # --- Эндпоинты ---
 @app.route("/")

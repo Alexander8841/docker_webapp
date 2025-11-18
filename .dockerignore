@@ -8,3 +8,6 @@ __pycache__/
 .idea/
 *.log
 .DS_Store
+load_data_from_csv/
+test.py
+test2.py

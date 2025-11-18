@@ -11,6 +11,9 @@ RUN pip install --upgrade pip && \
 # --- Stage 2: Final image ---
 FROM python:3.12-slim
 
+# Создаём пользователя
+RUN useradd -m appuser
+
 WORKDIR /app
 
 # Копируем зависимости из builder

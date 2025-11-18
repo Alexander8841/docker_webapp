@@ -1,33 +1,46 @@
 version: "3.9"
 
 services:
-  web:
+  web1:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: books_app
+    container_name: books_app_1
     ports:
-      - "8000:5000"   # хост:контейнер
+      - "8000:5000"
     environment:
       APP_PORT: 5000
-      DATA_PATH: /app/data/db.sqlite3
+      DATA_PATH: /app/data/db_volume.sqlite3  # Разный путь к БД
       FLASK_ENV: production
-
-    # --- Вариант 1: bind mount (локальная папка → контейнер)
     volumes:
-      - ./data:/app/data
-
-    # --- Вариант 2: named volume (хранилище Docker)
-    # volumes:
-    #   - app_data:/app/data
-
+      - app_data:/app/data  # Docker volume
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
       interval: 10s
       timeout: 3s
       retries: 5
       start_period: 5s
+    restart: unless-stopped
 
+  web2:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: books_app_2
+    ports:
+      - "8001:5000"
+    environment:
+      APP_PORT: 5000
+      DATA_PATH: /app/data/db_bindmount.sqlite3  # Разный путь к БД
+      FLASK_ENV: production
+    volumes:
+      - ./data:/app/data  # Bind mount (локальная папка)
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
     restart: unless-stopped
 
 volumes:
